@@ -1,0 +1,1616 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manual Técnico completo del Sistema de Inventario - inventario_app. Documentación técnica, arquitectura, instalación y configuración.">
+  <meta name="keywords" content="sistema inventario, manual técnico, Node.js, MySQL, AdminLTE, documentación técnica">
+  <meta name="author" content="Andres Giovanny Vasco">
+  <meta name="robots" content="index, follow">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Manual Técnico del Sistema de Inventario">
+  <meta property="og:description" content="Documentación técnica completa del sistema de gestión de inventario">
+  <meta property="og:url" content="https://github.com/giovasdev/inventario_app">
+  
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Manual Técnico del Sistema de Inventario">
+  <meta name="twitter:description" content="Documentación técnica completa del sistema de gestión de inventario">
+  
+  <title>Manual Técnico del Sistema de Inventario | inventario_app</title>
+  
+  <!-- Preconnect para optimización de carga -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ========================================
+       VARIABLES CSS PERSONALIZADAS
+       ======================================== */
+    :root {
+      --brand: #6C5CE7;
+      --brand-2: #00D2D3;
+      --brand-hover: #5849c7;
+      --ink: #0b1220;
+      --bg: #0a0f1e;
+      --soft: #10172a;
+      --muted: #94a3b8;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: 1px solid rgba(255, 255, 255, 0.14);
+      --glow: 0 10px 30px rgba(108, 92, 231, 0.35);
+      --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --border-radius: 16px;
+      --spacing-section: 5rem;
+    }
+    
+    /* ========================================
+       RESET Y BASE
+       ======================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
+    
+    body {
+      background: var(--bg);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    /* ========================================
+       TIPOGRAFÍA
+       ======================================== */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+      color: #f8fafc;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+    }
+    
+    h2 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+    
+    h3 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+      color: #e0e7ff;
+    }
+    
+    h5 {
+      font-size: 1.25rem;
+      margin-top: 1.5rem;
+      color: #c7d2fe;
+    }
+    
+    p, li {
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+    
+    /* ========================================
+       ENLACES
+       ======================================== */
+    a {
+      color: #7dd3fc;
+      text-decoration: none;
+      transition: var(--transition-base);
+    }
+    
+    a:hover {
+      color: #38bdf8;
+      text-decoration: underline;
+    }
+    
+    a:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+    
+    /* ========================================
+       NAVBAR
+       ======================================== */
+    .navbar {
+      backdrop-filter: saturate(140%) blur(12px);
+      background: linear-gradient(to right, rgba(10, 15, 30, 0.85), rgba(10, 15, 30, 0.45));
+      border-bottom: var(--glass-border);
+      transition: var(--transition-base);
+      padding: 1rem 0;
+      z-index: 1000;
+    }
+    
+    .navbar.scrolled {
+      background: rgba(10, 15, 30, 0.95);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      padding: 0.5rem 0;
+    }
+    
+    .navbar-brand {
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #fff !important;
+      font-size: 1.25rem;
+      transition: var(--transition-base);
+    }
+    
+    .navbar-brand:hover {
+      transform: translateY(-2px);
+    }
+    
+    .nav-link {
+      color: #cbd5e1 !important;
+      font-weight: 600;
+      padding: 0.5rem 1rem !important;
+      border-radius: 8px;
+      transition: var(--transition-base);
+      position: relative;
+    }
+    
+    .nav-link:hover,
+    .nav-link:focus {
+      color: #fff !important;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--brand);
+      transition: var(--transition-base);
+      transform: translateX(-50%);
+    }
+    
+    .nav-link:hover::after {
+      width: 80%;
+    }
+    
+    .navbar-toggler {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 0.5rem 1rem;
+      font-size: 1.25rem;
+    }
+    
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.25rem rgba(108, 92, 231, 0.25);
+    }
+    
+    /* ========================================
+       HERO / PORTADA
+       ======================================== */
+    .hero {
+      position: relative;
+      padding: 10rem 0 6rem;
+      overflow: hidden;
+      background:
+        radial-gradient(1200px 600px at -10% -10%, rgba(108, 92, 231, 0.35), rgba(0, 0, 0, 0) 60%),
+        radial-gradient(900px 500px at 110% 10%, rgba(0, 210, 211, 0.25), rgba(0, 0, 0, 0) 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          transparent 1px,
+          transparent 80px,
+          rgba(255, 255, 255, 0.03) 81px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          transparent 1px,
+          transparent 80px,
+          rgba(255, 255, 255, 0.03) 81px
+        );
+      pointer-events: none;
+      opacity: 0.5;
+    }
+    
+    .hero-badge {
+      display: inline-block;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 0.875rem;
+      background: linear-gradient(90deg, rgba(108, 92, 231, 0.2), rgba(0, 210, 211, 0.2));
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .gradient-title {
+      background: linear-gradient(90deg, #ffffff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+    
+    /* ========================================
+       BOTONES
+       ======================================== */
+    .cta {
+      background: linear-gradient(135deg, var(--brand), #8b5cf6, #22d3ee);
+      border: none;
+      color: white;
+      padding: 0.875rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: var(--glow);
+      transition: var(--transition-base);
+      display: inline-block;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .cta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(34, 211, 238, 0.4);
+      color: white;
+      text-decoration: none;
+    }
+    
+    .cta:hover::before {
+      left: 100%;
+    }
+    
+    .cta:focus-visible {
+      outline: 3px solid rgba(108, 92, 231, 0.5);
+      outline-offset: 4px;
+    }
+    
+    .cta:active {
+      transform: translateY(-1px);
+    }
+    
+    /* ========================================
+       TARJETAS
+       ======================================== */
+    .card {
+      background: var(--card-bg);
+      border: var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      transition: var(--transition-base);
+      height: 100%;
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border-color: rgba(108, 92, 231, 0.3);
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+    
+    .card-title {
+      color: #f1f5f9;
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    
+    /* ========================================
+       SECCIONES
+       ======================================== */
+    .section {
+      padding: var(--spacing-section) 0;
+      position: relative;
+    }
+    
+    .section.alt {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0));
+    }
+    
+    .anchor-offset {
+      scroll-margin-top: 100px;
+    }
+    
+    /* ========================================
+       BADGES Y CHIPS
+       ======================================== */
+    .badge-soft {
+      background: rgba(124, 58, 237, 0.15);
+      color: #e9d5ff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.875rem;
+      display: inline-block;
+    }
+    
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 0.4rem 0.85rem;
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.06);
+      margin: 0.25rem;
+      color: #e5e7eb;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: var(--transition-base);
+    }
+    
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    /* ========================================
+       TABLA DE CONTENIDO
+       ======================================== */
+    .toc a {
+      color: #cbd5e1;
+      transition: var(--transition-base);
+      padding: 0.25rem 0;
+      display: inline-block;
+    }
+    
+    .toc a:hover {
+      color: #fff;
+      padding-left: 0.5rem;
+    }
+    
+    .toc ol {
+      list-style-position: inside;
+    }
+    
+    .toc li {
+      margin-bottom: 0.5rem;
+    }
+    
+    /* ========================================
+       DIAGRAMAS E IMÁGENES
+       ======================================== */
+    .diagram {
+      background: rgba(255, 255, 255, 0.04);
+      border: var(--glass-border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin: 2rem 0;
+    }
+    
+    .diagram img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: var(--transition-base);
+    }
+    
+    .diagram img:hover {
+      transform: scale(1.02);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    
+    /* ========================================
+       TABLAS
+       ======================================== */
+    .table-responsive {
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+    
+    .table {
+      color: #e2e8f0;
+      margin-bottom: 0;
+    }
+    
+    .table thead th {
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.3), rgba(2, 6, 23, 0.7));
+      color: #f1f5f9;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.875rem;
+      letter-spacing: 0.5px;
+      padding: 1rem;
+    }
+    
+    /* .table tbody tr {
+      transition: var(--transition-base);
+    }
+    
+    .table tbody tr:hover {
+      background: rgba(108, 92, 231, 0.15);
+    } */
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgba(108, 92, 231, 0.15);
+  --bs-table-color: #e2e8f0;
+}
+.table tbody tr {
+  transition: var(--transition-base);
+}
+    
+    .table td {
+      padding: 0.875rem 1rem;
+      vertical-align: middle;
+    }
+    
+    .table-bordered > :not(caption) > * {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    
+    /* ========================================
+       CÓDIGO
+       ======================================== */
+    pre {
+      background: rgba(2, 6, 23, 0.7) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 1.5rem !important;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+    
+    pre code {
+      color: #e9d5ff;
+      font-family: 'Courier New', Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    
+    code {
+      color: #e9d5ff;
+      background: rgba(124, 58, 237, 0.15);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.875em;
+    }
+    
+    pre code {
+      background: transparent;
+      padding: 0;
+    }
+    
+    /* ========================================
+       ALERTAS
+       ======================================== */
+    .alert {
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.5rem 0;
+      border-left: 4px solid;
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    .alert strong {
+      font-weight: 700;
+    }
+    
+    /* ========================================
+       UTILIDADES
+       ======================================== */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+      margin: 1.5rem 0;
+    }
+    
+    .kicker {
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    
+    /* ========================================
+       FOOTER
+       ======================================== */
+    .footer {
+      background: linear-gradient(180deg, rgba(2, 6, 23, 1), rgba(2, 6, 23, 0.8));
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 2rem 0;
+      margin-top: 4rem;
+    }
+    
+    .footer a {
+      transition: var(--transition-base);
+    }
+    
+    .footer a:hover {
+      color: #fff;
+    }
+    
+    /* ========================================
+       ANIMACIONES
+       ======================================== */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* ========================================
+       SCROLL TO TOP BUTTON
+       ======================================== */
+    .scroll-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--brand), #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition-base);
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4);
+      z-index: 999;
+    }
+    
+    .scroll-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .scroll-to-top:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(108, 92, 231, 0.5);
+    }
+    
+    .scroll-to-top:focus-visible {
+      outline: 3px solid rgba(108, 92, 231, 0.5);
+      outline-offset: 4px;
+    }
+    
+    /* ========================================
+       RESPONSIVE
+       ======================================== */
+    @media (max-width: 991.98px) {
+      .hero {
+        padding: 8rem 0 4rem;
+      }
+      
+      .section {
+        padding: 3rem 0;
+      }
+      
+      .navbar-collapse {
+        background: rgba(10, 15, 30, 0.95);
+        padding: 1rem;
+        border-radius: 12px;
+        margin-top: 1rem;
+        border: var(--glass-border);
+      }
+      
+      .nav-link {
+        margin: 0.25rem 0;
+      }
+    }
+    
+    @media (max-width: 767.98px) {
+      .hero {
+        padding: 6rem 0 3rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .cta {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 0.5rem;
+      }
+      
+      .diagram {
+        padding: 1rem;
+      }
+      
+      .scroll-to-top {
+        bottom: 1rem;
+        right: 1rem;
+        width: 45px;
+        height: 45px;
+      }
+    }
+    
+    /* ========================================
+       PRINT STYLES
+       ======================================== */
+    @media print {
+      .navbar,
+      .scroll-to-top,
+      .cta {
+        display: none !important;
+      }
+      
+      body {
+        background: white;
+        color: black;
+      }
+      
+      .card,
+      .diagram {
+        border: 1px solid #ccc;
+        page-break-inside: avoid;
+      }
+      
+      a {
+        color: #0066cc;
+        text-decoration: underline;
+      }
+    }
+    
+    /* ========================================
+       ACCESIBILIDAD
+       ======================================== */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    
+    /* Reducir movimiento para usuarios con preferencias de accesibilidad */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    
+    /* Alto contraste */
+    @media (prefers-contrast: high) {
+      :root {
+        --card-bg: rgba(255, 255, 255, 0.12);
+        --glass-border: 2px solid rgba(255, 255, 255, 0.3);
+      }
+      
+      .card,
+      .diagram {
+        border-width: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip to main content (accesibilidad) -->
+  <a href="#main-content" class="sr-only">Saltar al contenido principal</a>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg fixed-top" role="navigation" aria-label="Navegación principal">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="#portada" aria-label="Ir a portada">
+        <img src="assets/logo.png" alt="" width="28" height="28" class="me-2" onerror="this.style.display='none'" loading="lazy">
+        <span>Manual Técnico</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" 
+              aria-controls="navMain" aria-expanded="false" aria-label="Alternar menú de navegación">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMain">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 small fw-semibold">
+          <li class="nav-item"><a class="nav-link" href="#portada">Portada</a></li>
+          <li class="nav-item"><a class="nav-link" href="#introduccion">Introducción</a></li>
+          <li class="nav-item"><a class="nav-link" href="#prerrequisitos">Prerrequisitos</a></li>
+          <li class="nav-item"><a class="nav-link" href="#frameworks">Frameworks</a></li>
+          <li class="nav-item"><a class="nav-link" href="#casos-uso">Casos de uso</a></li>
+          <li class="nav-item"><a class="nav-link" href="#mer">MER</a></li>
+          <li class="nav-item"><a class="nav-link" href="#diccionario-datos">Diccionario</a></li>
+          <li class="nav-item"><a class="nav-link" href="#scripts">Instalación</a></li>
+          <li class="nav-item"><a class="nav-link" href="#componentes">Componentes</a></li>
+          <li class="nav-item"><a class="nav-link" href="#bibliografia">Fuentes</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="main-content">
+    
+    <!-- Hero / Portada -->
+    <header id="portada" class="hero anchor-offset">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <span class="hero-badge" role="text">Manual Técnico del Sistema de Inventario</span>
+            <h1 class="display-5 fw-bold mt-3 gradient-title">Manual Técnico del Sistema de Inventario</h1>
+            <p class="lead" style="max-width:750px">
+              Proyecto: <strong>inventario_app</strong> — Repositorio oficial:
+              <a href="https://github.com/giovasdev/inventario_app" target="_blank" rel="noopener noreferrer" 
+                 aria-label="Visitar repositorio en GitHub (se abre en nueva pestaña)">giovasdev/inventario_app</a>
+            </p>
+            <div class="mt-3" role="list" aria-label="Información del documento">
+              <div class="chip" role="listitem">Autor: Andres Giovanny Vasco</div>
+              <div class="chip" role="listitem">Fecha: <time datetime="2025-10-17">17/10/2025</time></div>
+              <div class="chip" role="listitem">SENA</div>
+            </div>
+            <div class="mt-4 d-flex flex-wrap gap-2">
+              <a class="cta" href="#introduccion" aria-label="Ir a la sección de introducción">Ver Introducción</a>
+              <a class="cta" href="#bibliografia" aria-label="Ir a la sección de fuentes">Fuentes</a>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <nav class="card p-4" aria-labelledby="toc-heading">
+              <h2 id="toc-heading" class="kicker h6">Tabla de contenido</h2>
+              <div class="divider" aria-hidden="true"></div>
+              <div class="toc small">
+                <ol class="mb-0">
+                  <li><a href="#introduccion">Introducción</a></li>
+                  <li><a href="#prerrequisitos">Prerrequisitos</a></li>
+                  <li><a href="#frameworks">Frameworks y estándares</a></li>
+                  <li><a href="#casos-uso">Diagrama de casos de uso</a></li>
+                  <li><a href="#mer">Modelo Entidad–Relación</a></li>
+                  <li><a href="#diccionario-datos">Diccionario de datos</a></li>
+                  <li><a href="#scripts">Scripts de instalación</a></li>
+                  <li><a href="#componentes">Diagrama de componentes</a></li>
+                  <li><a href="#bibliografia">Fuentes y referencias</a></li>
+                </ol>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Introducción -->
+    <section id="introduccion" class="section anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Introducción</h2>
+        <p>
+          El <strong>Sistema de Gestión de Inventario de Seguridad (<em>inventario_app</em>)</strong> es una solución tecnológica full stack diseñada para optimizar el control y administración de activos en organizaciones, permitiendo la gestión integrada de roles, empleados, categorías, proveedores, productos, ubicaciones y movimientos de inventario.
+        </p>
+        <p>
+          El sistema garantiza altos estándares de seguridad mediante autenticación robusta (<strong>bcrypt</strong> y <strong>Google OAuth 2.0</strong>), administración de sesiones seguras con <strong>JWT</strong> y protección avanzada frente a automatizaciones con <strong>reCAPTCHA v2</strong>. Su interfaz moderna, desarrollada con <strong>AdminLTE</strong> y <strong>Bootstrap</strong>, facilita la experiencia de usuario y ofrece reportes visuales intuitivos mediante <strong>Chart.js</strong>.
+        </p>
+        <p>
+          Este <strong>manual técnico</strong> cumple con la estructura y lineamientos establecidos por la <strong>Guía del DNP para Manuales Técnicos y de Operaciones</strong>, abordando de forma detallada los procesos de instalación, configuración, arquitectura, modelos de datos y criterios operativos. Está dirigido a equipos de <strong>desarrollo</strong>, <strong>QA</strong>, <strong>DevOps</strong> y <strong>operaciones</strong>; proporcionando la documentación esencial para la implementación, prueba y soporte del sistema.
+        </p>
+
+        <div class="alert" style="background:rgba(34,211,238,.12); border-left-color: #22d3ee; color:#e0f2fe" role="note">
+          <strong>Alcance:</strong> instalación y ejecución local/QA, arquitectura lógica, MER, diccionario de datos, scripts de arranque y pautas técnicas de soporte.
+        </div>
+      </div>
+    </section>
+
+    <!-- Prerrequisitos -->
+    <section id="prerrequisitos" class="section alt anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Prerrequisitos de instalación</h2>
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <article class="card h-100">
+              <div class="card-body">
+                <h3 class="card-title h5">Software</h3>
+                <ul class="mb-0">
+                  <li>Node.js v14+ y npm</li>
+                  <li>MySQL 8+</li>
+                  <li>Git</li>
+                  <li>Navegador moderno (Chrome/Firefox/Edge)</li>
+                  <li>Opcionales: DBeaver/Workbench, Postman, Docker</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <div class="col-lg-6">
+            <article class="card h-100">
+              <div class="card-body">
+                <h3 class="card-title h5">Hardware y entorno</h3>
+                <ul class="mb-0">
+                  <li>CPU 2+ cores, 8GB RAM recomendado</li>
+                  <li>Espacio en disco 2GB+</li>
+                  <li>Acceso a internet para dependencias</li>
+                  <li>Variables de entorno seguras (.env)</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="small mt-3 text-secondary">
+          <strong>Nota:</strong> Para Google OAuth y reCAPTCHA, configurar credenciales en Google Cloud Console.
+        </p>
+      </div>
+    </section>
+
+    <!-- Frameworks -->
+    <section id="frameworks" class="section anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Frameworks y estándares utilizados</h2>
+        <div class="row g-3">
+          <div class="col-md-6 col-lg-4">
+            <article class="card h-100">
+              <div class="card-body">
+                <div class="badge-soft mb-2">Backend</div>
+                <ul class="mb-0">
+                  <li>Node.js + Express</li>
+                  <li>MySQL2 (driver)</li>
+                  <li>JWT + bcryptjs</li>
+                  <li>Passport (OAuth2 – Google)</li>
+                  <li>dotenv (config)</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <article class="card h-100">
+              <div class="card-body">
+                <div class="badge-soft mb-2">Frontend</div>
+                <ul class="mb-0">
+                  <li>HTML5, CSS3, JavaScript ES6+</li>
+                  <li>Bootstrap 4 (AdminLTE 3)</li>
+                  <li>jQuery</li>
+                  <li>Chart.js (dashboard)</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <article class="card h-100">
+              <div class="card-body">
+                <div class="badge-soft mb-2">Estándares y prácticas</div>
+                <ul class="mb-0">
+                  <li>Git/GitHub, Code Review y SemVer</li>
+                  <li>Buenas prácticas OWASP</li>
+                  <li>Guía DNP de manuales técnicos</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="small mt-3 text-secondary">
+          Repositorio: <a href="https://github.com/giovasdev/inventario_app" target="_blank" rel="noopener noreferrer">giovasdev/inventario_app</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Casos de uso -->
+    <section id="casos-uso" class="section alt anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Diagrama de casos de uso</h2>
+        <p>
+          <strong>Actores:</strong> Administrador y Empleado.<br>
+          <strong>Casos:</strong> iniciar sesión, gestionar catálogos (categorías, productos, proveedores), gestionar usuarios/roles, registrar movimientos y consultar dashboard.
+        </p>
+        <figure class="diagram text-center my-4">
+          <img src="casos de uso.png" alt="Diagrama de casos de uso del sistema de inventario mostrando actores y sus interacciones" 
+               class="img-fluid rounded shadow" style="max-width:900px;" loading="lazy">
+          <figcaption class="small text-secondary mt-2">Diagrama de casos de uso (fuente: casos de uso.png)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- MER -->
+    <section id="mer" class="section anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Modelo Entidad–Relación (MER)</h2>
+        <p>
+          El MER considera las siguientes entidades principales: <strong>Usuarios/Roles</strong>, <strong>Categorías</strong>, <strong>Proveedores</strong>, <strong>Productos</strong>, <strong>Ubicaciones</strong> y <strong>Movimientos</strong>, todas con integridad referencial garantizada mediante claves foráneas.
+        </p>
+        <figure class="diagram text-center my-4">
+          <img src="inventario.png" alt="Modelo Entidad-Relación del sistema de inventario mostrando todas las tablas y sus relaciones" 
+               class="img-fluid rounded shadow" style="max-width:900px;" loading="lazy">
+          <figcaption class="small text-secondary mt-2">Modelo entidad–relación generado (fuente: inventario.png)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Diccionario de datos -->
+    <section id="diccionario-datos" class="section alt anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Diccionario de datos</h2>
+        <p>Descripción detallada de las tablas y campos en la base de datos MySQL del sistema de inventario.</p>
+        
+        <!-- Tabla: roles -->
+        <article>
+          <h3>roles</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla roles</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_rol</code></td>
+                  <td>INT</td>
+                  <td>Identificador único del rol</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>nombre</code></td>
+                  <td>VARCHAR(50)</td>
+                  <td>Nombre del rol</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>descripcion</code></td>
+                  <td>TEXT</td>
+                  <td>Descripción del rol</td>
+                  <td>Opcional</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tabla: empleados -->
+        <article>
+          <h3>empleados</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla empleados</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_empleado</code></td>
+                  <td>INT</td>
+                  <td>Identificador único del empleado</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>nombre</code></td>
+                  <td>VARCHAR(100)</td>
+                  <td>Nombre completo</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>correo</code></td>
+                  <td>VARCHAR(100)</td>
+                  <td>Correo electrónico</td>
+                  <td>UNIQUE, NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>telefono</code></td>
+                  <td>VARCHAR(20)</td>
+                  <td>Teléfono</td>
+                  <td>Opcional</td>
+                </tr>
+                <tr>
+                  <td><code>id_rol</code></td>
+                  <td>INT</td>
+                  <td>Rol de empleado (FK)</td>
+                  <td>REFERENCES roles(id_rol)</td>
+                </tr>
+                <tr>
+                  <td><code>contrasena_hash</code></td>
+                  <td>VARCHAR(255)</td>
+                  <td>Hash de contraseña</td>
+                  <td>NOT NULL</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tabla: movimientos_inventario -->
+        <article>
+          <h3>movimientos_inventario</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla movimientos_inventario</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_movimiento</code></td>
+                  <td>INT</td>
+                  <td>Identificador movimiento</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>id_producto</code></td>
+                  <td>INT</td>
+                  <td>Producto</td>
+                  <td>REFERENCES productos(id_producto)</td>
+                </tr>
+                <tr>
+                  <td><code>id_ubicacion</code></td>
+                  <td>INT</td>
+                  <td>Ubicación</td>
+                  <td>REFERENCES ubicaciones(id_ubicacion)</td>
+                </tr>
+                <tr>
+                  <td><code>id_empleado</code></td>
+                  <td>INT</td>
+                  <td>Empleado</td>
+                  <td>REFERENCES empleados(id_empleado)</td>
+                </tr>
+                <tr>
+                  <td><code>tipo_movimiento</code></td>
+                  <td>VARCHAR(10)</td>
+                  <td>Tipo: entrada/salida/traslado</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>cantidad</code></td>
+                  <td>INT</td>
+                  <td>Cantidad movida</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>fecha</code></td>
+                  <td>TIMESTAMP</td>
+                  <td>Fecha/hora</td>
+                  <td>DEFAULT CURRENT_TIMESTAMP</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tabla: inventario_actual -->
+        <article>
+          <h3>inventario_actual</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla inventario_actual</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_inventario</code></td>
+                  <td>INT</td>
+                  <td>Identificador inventario</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>id_producto</code></td>
+                  <td>INT</td>
+                  <td>Producto</td>
+                  <td>REFERENCES productos(id_producto)</td>
+                </tr>
+                <tr>
+                  <td><code>id_ubicacion</code></td>
+                  <td>INT</td>
+                  <td>Ubicación</td>
+                  <td>REFERENCES ubicaciones(id_ubicacion)</td>
+                </tr>
+                <tr>
+                  <td><code>stock_actual</code></td>
+                  <td>INT</td>
+                  <td>Cantidad actual</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>fecha_actualizacion</code></td>
+                  <td>TIMESTAMP</td>
+                  <td>Última actualización</td>
+                  <td>DEFAULT CURRENT_TIMESTAMP</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tabla: ubicaciones -->
+        <article>
+          <h3>ubicaciones</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla ubicaciones</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_ubicacion</code></td>
+                  <td>INT</td>
+                  <td>Identificador ubicación</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>nombre</code></td>
+                  <td>VARCHAR(100)</td>
+                  <td>Nombre ubicación</td>
+                  <td>UNIQUE, NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>direccion</code></td>
+                  <td>TEXT</td>
+                  <td>Dirección</td>
+                  <td>Opcional</td>
+                </tr>
+                <tr>
+                  <td><code>tipo</code></td>
+                  <td>VARCHAR(20)</td>
+                  <td>Tipo ubicación</td>
+                  <td>NOT NULL</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tabla: proveedores -->
+        <article>
+          <h3>proveedores</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla proveedores</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_proveedor</code></td>
+                  <td>INT</td>
+                  <td>Identificador proveedor</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>nombre</code></td>
+                  <td>VARCHAR(100)</td>
+                  <td>Nombre proveedor</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>contacto</code></td>
+                  <td>VARCHAR(100)</td>
+                  <td>Persona de contacto</td>
+                  <td>Opcional</td>
+                </tr>
+                <tr>
+                  <td><code>telefono</code></td>
+                  <td>VARCHAR(20)</td>
+                  <td>Teléfono</td>
+                  <td>Opcional</td>
+                </tr>
+                <tr>
+                  <td><code>correo</code></td>
+                  <td>VARCHAR(100)</td>
+                  <td>Correo electrónico</td>
+                  <td>Opcional</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tabla: productos -->
+        <article>
+          <h3>productos</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla productos</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_producto</code></td>
+                  <td>INT</td>
+                  <td>Identificador producto</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>nombre</code></td>
+                  <td>VARCHAR(100)</td>
+                  <td>Nombre producto</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>codigo</code></td>
+                  <td>VARCHAR(20)</td>
+                  <td>Código interno/fabricante</td>
+                  <td>Opcional</td>
+                </tr>
+                <tr>
+                  <td><code>descripcion</code></td>
+                  <td>TEXT</td>
+                  <td>Descripción producto</td>
+                  <td>Opcional</td>
+                </tr>
+                <tr>
+                  <td><code>id_categoria</code></td>
+                  <td>INT</td>
+                  <td>Categoría</td>
+                  <td>REFERENCES categorias(id_categoria)</td>
+                </tr>
+                <tr>
+                  <td><code>id_proveedor</code></td>
+                  <td>INT</td>
+                  <td>Proveedor</td>
+                  <td>REFERENCES proveedores(id_proveedor)</td>
+                </tr>
+                <tr>
+                  <td><code>precio_unitario</code></td>
+                  <td>DECIMAL(10,2)</td>
+                  <td>Precio unitario</td>
+                  <td>NOT NULL</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Tabla: categorias -->
+        <article>
+          <h3>categorias</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered> align-middle">
+              <caption class="sr-only">Estructura de la tabla categorias</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Tipo de dato</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Restricciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id_categoria</code></td>
+                  <td>INT</td>
+                  <td>Identificador categoría</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>nombre</code></td>
+                  <td>VARCHAR(50)</td>
+                  <td>Nombre categoría</td>
+                  <td>NOT NULL</td>
+                </tr>
+                <tr>
+                  <td><code>descripcion</code></td>
+                  <td>TEXT</td>
+                  <td>Descripción categoría</td>
+                  <td>Opcional</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Scripts de instalación -->
+    <section id="scripts" class="section anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Scripts de instalación</h2>
+
+        <article>
+          <h3 class="h5">1. Clonar repositorio</h3>
+          <pre class="text-white p-3"><code>git clone https://github.com/giovasdev/inventario_app.git
+cd inventario_app</code></pre>
+        </article>
+
+        <article>
+          <h3 class="h5">2. Base de datos MySQL</h3>
+          <pre class="text-white p-3"><code># Ajusta ruta al script
+mysql -u root -p < path/to/Inventario_seguridad.sql</code></pre>
+        </article>
+
+        <article>
+          <h3 class="h5">3. Backend</h3>
+          <pre class="text-white p-3"><code>cd backend
+npm install
+
+# Crea archivo .env con:
+SESSION_SECRET=tu_clave_de_sesion
+JWT_SECRET=tu_clave_jwt
+GOOGLE_CLIENT_ID=tu_id_google
+GOOGLE_CLIENT_SECRET=tu_secreto_google
+GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
+RECAPTCHA_SECRET_KEY=tu_clave_recaptcha
+
+npm start
+# Servidor en http://localhost:3000</code></pre>
+        </article>
+
+        <article>
+          <h3 class="h5">4. Frontend</h3>
+          <pre class="text-white p-3"><code># Servir contenido del frontend (AdminLTE/HTML/JS)
+# O configurar proxy inverso para assets estáticos</code></pre>
+        </article>
+
+        <div class="alert" style="background:rgba(108,92,231,.16); border-left-color: #6C5CE7; color:#ede9fe" role="note">
+          <strong>Nota:</strong> En producción, utilizar proxy inverso (Nginx), PM2 para orquestación/rotación de logs y gestionar .env por ambiente (Dev/QA/Prod).
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagrama de componentes -->
+    <section id="componentes" class="section alt anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Diagrama de componentes</h2>
+        <p>Arquitectura lógica y relación entre módulos y servicios del sistema.</p>
+        <figure class="diagram text-center my-4">
+          <img src="Diagrama de componentes.png" alt="Diagrama de componentes mostrando la arquitectura del sistema y las relaciones entre módulos" 
+               class="img-fluid rounded shadow" style="max-width:900px;" loading="lazy">
+          <figcaption class="small text-secondary mt-2">Diagrama de componentes generado (fuente: Diagrama de componentes.png)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Bibliografía -->
+    <section id="bibliografia" class="section anchor-offset">
+      <div class="container">
+        <h2 class="fw-bold mb-3">Fuentes y referencias</h2>
+        <ul>
+          <li>Repositorio del proyecto: <a href="https://github.com/giovasdev/inventario_app" target="_blank" rel="noopener noreferrer">giovasdev/inventario_app</a></li>
+          <li>Node.js. Documentación oficial: <a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">https://nodejs.org/</a></li>
+          <li>MySQL. Manual de Referencia: <a href="https://dev.mysql.com/doc/" target="_blank" rel="noopener noreferrer">https://dev.mysql.com/doc/</a></li>
+          <li>Bootstrap. Documentación oficial: <a href="https://getbootstrap.com/" target="_blank" rel="noopener noreferrer">https://getbootstrap.com/</a></li>
+          <li>AdminLTE. Documentación oficial: <a href="https://adminlte.io/themes/v3/" target="_blank" rel="noopener noreferrer">https://adminlte.io/themes/v3/</a></li>
+          <li>Chart.js. Documentación oficial: <a href="https://www.chartjs.org/docs/latest/" target="_blank" rel="noopener noreferrer">https://www.chartjs.org/docs/latest/</a></li>
+          <li>DNP. Guía para Manual Técnico y de Operaciones: <a href="https://bit.ly/3I1439H" target="_blank" rel="noopener noreferrer">https://bit.ly/3I1439H</a></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-center">
+      <div class="small">© <span id="year"></span> Manual Técnico del Sistema de Inventario · Andres Giovanny Vasco</div>
+      <div class="small">
+        <a class="text-decoration-none" style="color:#7dd3fc" href="https://github.com/giovasdev/inventario_app" target="_blank" rel="noopener noreferrer">Repositorio</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll to Top Button -->
+  <button class="scroll-to-top" aria-label="Volver arriba" title="Volver arriba">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  
+  <script>
+    // ========================================
+    // NAVBAR SCROLL EFFECT
+    // ========================================
+    const navbar = document.querySelector('.navbar');
+    const handleScroll = () => {
+      if (window.scrollY > 10) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    handleScroll(); // Ejecutar al cargar
+
+    // ========================================
+    // SCROLL TO TOP BUTTON
+    // ========================================
+    const scrollToTopBtn = document.querySelector('.scroll-to-top');
+    
+    const handleScrollButton = () => {
+      if (window.scrollY > 300) {
+        scrollToTopBtn.classList.add('visible');
+      } else {
+        scrollToTopBtn.classList.remove('visible');
+      }
+    };
+    
+    window.addEventListener('scroll', handleScrollButton);
+    
+    scrollToTopBtn.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    // ========================================
+    // SMOOTH SCROLL PARA ENLACES INTERNOS
+    // ========================================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href');
+        
+        // Ignorar enlaces vacíos
+        if (targetId === '#' || targetId === '#!') return;
+        
+        const targetElement = document.querySelector(targetId);
+        
+        if (targetElement) {
+          e.preventDefault();
+          targetElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+          
+          // Cerrar navbar en móvil después de hacer clic
+          const navbarCollapse = document.querySelector('.navbar-collapse');
+          if (navbarCollapse.classList.contains('show')) {
+            const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
+              toggle: true
+            });
+          }
+        }
+      });
+    });
+
+    // ========================================
+    // AÑO DINÁMICO EN FOOTER
+    // ========================================
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ========================================
+    // LAZY LOADING PARA IMÁGENES (fallback)
+    // ========================================
+    if ('loading' in HTMLImageElement.prototype) {
+      // El navegador soporta lazy loading nativo
+      const images = document.querySelectorAll('img[loading="lazy"]');
+      images.forEach(img => {
+        img.src = img.src;
+      });
+    } else {
+      // Fallback para navegadores antiguos
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.3.2/lazysizes.min.js';
+      document.body.appendChild(script);
+    }
+
+    // ========================================
+    // MEJORAR ACCESIBILIDAD: FOCUS VISIBLE
+    // ========================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        document.body.classList.add('user-is-tabbing');
+      }
+    });
+
+    document.addEventListener('mousedown', () => {
+      document.body.classList.remove('user-is-tabbing');
+    });
+
+    // ========================================
+    // PERFORMANCE: REDUCIR EVENTOS DE SCROLL
+    // ========================================
+    let ticking = false;
+    
+    const optimizedScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          handleScrollButton();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    
+    window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('scroll', handleScrollButton);
+    window.addEventListener('scroll', optimizedScroll, { passive: true });
+
+    // ========================================
+    // CONSOLE MESSAGE (OPCIONAL)
+    // ========================================
+    console.log('%c📘 Manual Técnico del Sistema de Inventario', 'font-size: 20px; font-weight: bold; color: #6C5CE7;');
+    console.log('%cRepositorio: https://github.com/giovasdev/inventario_app', 'font-size: 14px; color: #00D2D3;');
+  </script>
+</body>
+</html>
